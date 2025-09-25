@@ -1,103 +1,199 @@
-import Image from "next/image";
+"use client";
+
+import React, { useState } from "react";
+import Profile from "./components/Profile";
+import Timetable from "./components/Timetable";
+import Attendance from "./components/Attendance";
+import BookSearch from "./components/BookSearch";
+import AppBar from "@mui/material/AppBar";
+import Toolbar from "@mui/material/Toolbar";
+import Tabs from "@mui/material/Tabs";
+import Tab from "@mui/material/Tab";
+import Typography from "@mui/material/Typography";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+
+const DEFAULT_USER = {
+  rollno: "2025001",
+  password: "student123",
+  name: "John Doe",
+  image: "https://randomuser.me/api/portraits/men/32.jpg",
+  parent: "9876543210",
+  address: "123 Main St, City, Country",
+};
 
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.js
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const [user, setUser] = useState(DEFAULT_USER);
+  const [loggedIn, setLoggedIn] = useState(false);
+  const [loginForm, setLoginForm] = useState({ rollno: "", password: "" });
+  const [tab, setTab] = useState(0);
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+  function handleLogin(e) {
+    e.preventDefault();
+    if (
+      loginForm.rollno === DEFAULT_USER.rollno &&
+      loginForm.password === DEFAULT_USER.password
+    ) {
+      setLoggedIn(true);
+    } else {
+      alert("Invalid roll number or password");
+    }
+  }
+
+  function handleLogout() {
+    setLoggedIn(false);
+    setLoginForm({ rollno: "", password: "" });
+    setTab(0);
+  }
+
+  function handleProfileUpdate(newProfile) {
+    setUser({ ...user, ...newProfile });
+  }
+
+  return (
+    <Box sx={{ minHeight: "100vh", bgcolor: "#f7fafc" }}>
+      <AppBar
+        position="static"
+        color="default"
+        elevation={1}
+        sx={{ bgcolor: "white" }}
+      >
+        <Toolbar sx={{ display: "flex", justifyContent: "space-between" }}>
+          <Typography
+            variant="h6"
+            sx={{ color: "#1976d2", fontWeight: "bold" }}
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
+            Student Portal
+          </Typography>
+          {loggedIn && (
+            <Button
+              color="error"
+              variant="contained"
+              onClick={handleLogout}
+              sx={{ ml: 2 }}
+            >
+              Logout
+            </Button>
+          )}
+        </Toolbar>
+        {loggedIn && (
+          <Tabs
+            value={tab}
+            onChange={(_, v) => setTab(v)}
+            indicatorColor="primary"
+            textColor="primary"
+            centered
+            sx={{ bgcolor: "white", color: "black" }}
+          >
+            <Tab label="Profile" sx={{ color: "black" }} />
+            <Tab label="Time Table" sx={{ color: "black" }} />
+            <Tab label="Attendance" sx={{ color: "black" }} />
+            <Tab label="Books & Notes" sx={{ color: "black" }} />
+          </Tabs>
+        )}
+      </AppBar>
+      <Box
+        sx={{
+          maxWidth: 700,
+          mx: "auto",
+          mt: 6,
+          bgcolor: "white",
+          borderRadius: 3,
+          boxShadow: 2,
+          p: 4,
+          color: "#222", // Make all text dark
+        }}
+      >
+        {!loggedIn ? (
+          <form
+            onSubmit={handleLogin}
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: 20,
+              alignItems: "center",
+              color: "#222", // Make form text dark
+            }}
+          >
+            <Typography
+              variant="h5"
+              sx={{ mb: 2, color: "#1976d2", fontWeight: "bold" }}
+            >
+              Login
+            </Typography>
+            <input
+              style={{
+                border: "1px solid #ccc",
+                borderRadius: 6,
+                padding: 10,
+                width: 260,
+                color: "#222",
+                background: "#f3f3f3",
+                fontWeight: 500,
+              }}
+              type="text"
+              placeholder="Roll Number"
+              value={loginForm.rollno}
+              onChange={(e) =>
+                setLoginForm({ ...loginForm, rollno: e.target.value })
+              }
+              required
             />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+            <input
+              style={{
+                border: "1px solid #ccc",
+                borderRadius: 6,
+                padding: 10,
+                width: 260,
+                color: "#222",
+                background: "#f3f3f3",
+                fontWeight: 500,
+              }}
+              type="password"
+              placeholder="Password"
+              value={loginForm.password}
+              onChange={(e) =>
+                setLoginForm({ ...loginForm, password: e.target.value })
+              }
+              required
+            />
+            <Button
+              type="submit"
+              variant="contained"
+              color="primary"
+              sx={{ px: 4, py: 1, fontWeight: "bold" }}
+            >
+              Login
+            </Button>
+          </form>
+        ) : (
+          <>
+            {tab === 0 && (
+              <Box sx={{ color: "#222" }}>
+                <Profile profile={user} onUpdate={handleProfileUpdate} />
+              </Box>
+            )}
+            {tab === 1 && (
+              <Box sx={{ color: "#222" }}>
+                <Timetable />
+              </Box>
+            )}
+            {tab === 2 && (
+              <Box sx={{ color: "#222" }}>
+                <Attendance />
+              </Box>
+            )}
+            {tab === 3 && (
+              <Box sx={{ color: "#222" }}>
+                <BookSearch />
+              </Box>
+            )}
+          </>
+        )}
+      </Box>
+      <Box sx={{ mt: 8, textAlign: "center", color: "#333", fontSize: 14 }}>
+        &copy; 2025 Student Portal. All rights reserved.
+      </Box>
+    </Box>
   );
 }
